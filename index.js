@@ -20,9 +20,19 @@ let eventsCollection;
 let joinedEventsCollection;
 
 // CORS configuration
+const allowedOrigins = [process.env.CLIENT_URL, "http://localhost:3000"].filter(
+  Boolean,
+);
+
 app.use(
   cors({
-    origin: process.env.CLIENT_URL,
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+
+      return callback(new Error("Origin not allowed by CORS"));
+    },
     credentials: true,
   }),
 );
@@ -167,10 +177,7 @@ app.post("/events", verifyToken, async (req, res) => {
       thumbnail: eventData.thumbnail.trim(),
       location: eventData.location.trim(),
       date: eventData.date,
-
-      // Always use the authenticated user's email
       creatorEmail: req.user.email.toLowerCase(),
-
       createdAt: new Date(),
     };
 
@@ -293,7 +300,6 @@ app.patch("/events/:id", verifyToken, async (req, res) => {
       });
     }
 
-    // Only the event creator can update it
     if (existingEvent.creatorEmail !== req.user.email.toLowerCase()) {
       return res.status(403).send({
         success: false,
@@ -464,7 +470,6 @@ app.post("/join-event/:id", verifyToken, async (req, res) => {
       });
     }
 
-    // User information comes from the verified session
     const joinData = {
       eventId: new ObjectId(id),
       userName: req.user.name,

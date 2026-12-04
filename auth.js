@@ -15,6 +15,8 @@ if (!process.env.BETTER_AUTH_SECRET) {
   );
 }
 
+const isProduction = process.env.NODE_ENV === "production";
+
 const mongoClient = new MongoClient(uri);
 
 await mongoClient.connect();
@@ -22,6 +24,10 @@ await mongoClient.connect();
 console.log("BetterAuth MongoDB connection successful!");
 
 const db = mongoClient.db("assignment8");
+
+const trustedOrigins = isProduction
+  ? [process.env.CLIENT_URL].filter(Boolean)
+  : [process.env.CLIENT_URL, "http://localhost:3000"].filter(Boolean);
 
 export const auth = betterAuth({
   database: mongodbAdapter(db, {
@@ -32,7 +38,7 @@ export const auth = betterAuth({
 
   secret: process.env.BETTER_AUTH_SECRET,
 
-  trustedOrigins: [process.env.CLIENT_URL],
+  trustedOrigins,
 
   emailAndPassword: {
     enabled: true,
@@ -47,6 +53,17 @@ export const auth = betterAuth({
         required: false,
         input: true,
       },
+    },
+  },
+
+  advanced: {
+    useSecureCookies: isProduction,
+
+    defaultCookieAttributes: {
+      sameSite: isProduction ? "none" : "lax",
+      secure: isProduction,
+      httpOnly: true,
+      path: "/",
     },
   },
 });
