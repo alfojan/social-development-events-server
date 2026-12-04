@@ -6,7 +6,7 @@ import { toNodeHandler, fromNodeHeaders } from "better-auth/node";
 import { auth } from "./auth.js";
 
 const app = express();
-const port = 8000;
+const port = process.env.PORT || 8000;
 
 const uri = process.env.MONGODB_URI;
 
