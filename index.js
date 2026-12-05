@@ -391,7 +391,32 @@ app.delete("/events/:id", verifyToken, async (req, res) => {
   }
 });
 
-// Get Upcoming Events - Public
+// Get Home Page Upcoming Events - Public (Maximum 6)
+app.get("/home-upcoming-events", async (req, res) => {
+  try {
+    const today = new Date().toISOString().slice(0, 10);
+
+    const events = await eventsCollection
+      .find({ date: { $gte: today } })
+      .sort({ date: 1 })
+      .limit(6)
+      .toArray();
+
+    res.status(200).send({
+      success: true,
+      message: "Home page upcoming events fetched successfully!",
+      events,
+    });
+  } catch (error) {
+    res.status(500).send({
+      success: false,
+      message: "Failed to fetch home page upcoming events.",
+      error: error.message,
+    });
+  }
+});
+
+// Get All Upcoming Events - Public
 app.get("/upcoming-events", async (req, res) => {
   try {
     const today = new Date().toISOString().slice(0, 10);
